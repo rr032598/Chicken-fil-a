@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chick-fil-A | Eat Mor Chikin</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cfa-red: #E4002B;
+            --cfa-cream: #FFF8F0;
+            --cfa-charcoal: #1A1A1A;
+            --cfa-gold: #F2A900;
+            --white: #FFFFFF;
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Lato', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--cfa-cream);
+            color: var(--cfa-charcoal);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Animations --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(228, 0, 43, 0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(228, 0, 43, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(228, 0, 43, 0); }
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        nav.scrolled {
+            background: var(--white);
+            padding: 1rem 5%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--cfa-red);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--cfa-charcoal);
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--cfa-red);
+        }
+
+        .btn {
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: var(--transition);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--cfa-red);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: #c40026;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border-color: var(--cfa-red);
+            color: var(--cfa-red);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--cfa-red);
+            color: var(--white);
+        }
+
+        .order-now-nav {
+            animation: pulse 2s infinite;
+        }
+
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .mobile-toggle span {
+            width: 25px;
+            height: 2px;
+            background: var(--cfa-red);
+            transition: var(--transition);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            position: relative;
+            background: linear-gradient(135deg, #E4002B 0%, #FF6B00 100%);
+            color: var(--white);
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size:clamp(3rem, 8vw, 6rem);
+            line-height: 0.9;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .hero p {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .hero-btns .btn-outline {
+            border-color: var(--white);
+            color: var(--white);
+        }
+
+        .hero-btns .btn-outline:hover {
+            background: var(--white);
+            color: var(--cfa-red);
+        }
+
+        /* --- Social Proof Strip --- */
+        .ticker-wrap {
+            width: 100%;
+            background: var(--cfa-charcoal);
+            padding: 1.2rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .ticker {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 4rem;
+            color: var(--white);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+        }
+
+        .ticker-item span {
+            color: var(--cfa-gold);
+            margin-right: 0.5rem;
+        }
+
+        /* --- Featured Menu --- */
+        section {
+            padding: 8rem 5%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-serif);
+            font-size: 3rem;
+            color: var(--cfa-red);
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .menu-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .menu-img {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #fce4ec 0%, #fff 100%);
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .menu-card h3 {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-card p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- Brand Story --- */
+        .story {
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 5%;
+            overflow: hidden;
+        }
+
+        .story-text {
+            flex: 1;
+        }
+
+        .story-text h2 {
+            font-family: var(--font-serif);
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            color: var(--cfa-red);
+        }
+
+        .story-text p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            color: #444;
+        }
+
+        .story-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .circle-accent {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(45deg, var(--cfa-red), var(--cfa-gold));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 4rem;
+            font-style: italic;
+            box-shadow: 0 30px 60px rgba(228, 0, 43, 0.2);
+            transition: transform 0.1s ease-out;
+        }
+
+        /* --- Rewards App --- */
+        .rewards {
+            background: var(--cfa-charcoal);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 5%;
+            border-radius: 40px;
+            margin: 0 5% 8rem 5%;
+            padding: 5rem;
+        }
+
+        .rewards-content {
+            flex: 1.2;
+        }
+
+        .rewards h2 {
+            font-family: var(--font-serif);
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .rewards p {
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.8;
+        }
+
+        .app-badges {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #000;
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+            border: 1px solid #333;
+            transition: var(--transition);
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+            border-color: #555;
+        }
+
+        .badge-icon { font-size: 1.5rem; }
+        .badge-text { line-height: 1.2; }
+        .badge-text span { display: block; font-size: 0.7rem; opacity: 0.7; }
+        .badge-text strong { font-size: 1rem; }
+
+        .phone-mockup {
+            flex: 0.8;
+            height: 500px;
+            background: #333;
+            border: 12px solid #444;
+            border-radius: 40px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .phone-screen {
+            width: 90%;
+            height: 94%;
+            background: var(--cfa-cream);
+            border-radius: 25px;
+            padding: 2rem;
+            color: var(--cfa-charcoal);
+        }
+
+        .reward-card-mock {
+            background: var(--cfa-red);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .reward-points {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        /* --- Catering --- */
+        .catering {
+            display: flex;
+            align-items: center;
+            gap: 5%;
+        }
+
+        .catering-visual {
+            flex: 1;
+            background: linear-gradient(135deg, var(--cfa-gold) 0%, #FFD700 100%);
+            height: 400px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+        }
+
+        .catering-content { flex: 1; }
+
+        /* --- Testimonials --- */
+        .testimonials {
+            background: var(--white);
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .testimonial-card {
+            background: var(--cfa-cream);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid #eee;
+        }
+
+        .stars { color: var(--cfa-gold); margin-bottom: 1rem; font-size: 1.2rem; }
+        .quote { font-style: italic; margin-bottom: 1.5rem; font-size: 1.1rem; }
+        .author { font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- Location Finder --- */
+        .locations {
+            text-align: center;
+            background: var(--cfa-red);
+            color: var(--white);
+        }
+
+        .locations h2 { font-family: var(--font-serif); font-size: 3.5rem; margin-bottom: 2rem; }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 3rem auto;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 1.5rem 2rem;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .search-container button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0.8rem 2rem;
+        }
+
+        #location-result {
+            max-width: 500px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .loc-card {
+            background: var(--white);
+            color: var(--cfa-charcoal);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: left;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Footer --- */
+        footer {
+            background: var(--cfa-charcoal);
+            color: var(--white);
+            padding: 5rem 5% 2rem 5%;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .footer-logo h2 { font-family: var(--font-serif); color: var(--cfa-red); font-size: 2rem; margin-bottom: 1rem; }
+        .footer-logo p { opacity: 0.6; max-width: 300px; }
+
+        .footer-column h4 { margin-bottom: 1.5rem; border-bottom: 2px solid var(--cfa-red); display: inline-block; padding-bottom: 5px; }
+        .footer-column ul { list-style: none; }
+        .footer-column li { margin-bottom: 0.8rem; }
+        .footer-column a { color: var(--white); text-decoration: none; opacity: 0.7; transition: 0.3s; }
+        .footer-column a:hover { opacity: 1; color: var(--cfa-red); }
+
+        .social-links { display: flex; gap: 1.5rem; margin-top: 2rem; }
+        .social-links svg { fill: white; width: 24px; transition: 0.3s; }
+        .social-links a:hover svg { fill: var(--cfa-red); transform: translateY(-3px); }
+
+        .footer-bottom {
+            border-top: 1px solid #333;
+            padding-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+
+        /* --- Mobile Responsive --- */
+        @media (max-width: 968px) {
+            .nav-links { display: none; }
+            .mobile-toggle { display: flex; }
+            .hero h1 { font-size: 4rem; }
+            .story, .rewards, .catering { flex-direction: column; padding: 3rem; text-align: center; }
+            .rewards { margin: 0 0 4rem 0; border-radius: 0; }
+            .phone-mockup { width: 100%; height: 400px; margin-top: 3rem; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .story-text h2, .rewards h2, .catering h2 { font-size: 2.5rem; }
+            .circle-accent { width: 300px; height: 300px; font-size: 2.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            .footer-grid { grid-template-columns: 1fr; }
+            .hero-btns { flex-direction: column; width: 100%; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav id="main-nav">
+        <a href="#" class="logo">Chick-fil-A</a>
+        <div class="nav-links">
+            <a href="#menu">Menu</a>
+            <a href="#locations">Locations</a>
+            <a href="#">Catering</a>
+            <a href="#rewards">Rewards</a>
+            <a href="#">About</a>
+            <a href="#" class="btn btn-primary order-now-nav">Order Now</a>
+        </div>
+        <div class="mobile-toggle" id="mobile-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content reveal">
+            <h1>Eat Mor Chikin. <br> Live Mor Good.</h1>
+            <p>Fresh, hand-breaded chicken. Made with care. Every single day.</p>
+            <div class="hero-btns">
+                <a href="#menu" class="btn btn-primary">Order Now</a>
+                <a href="#menu" class="btn btn-outline">Explore the Menu</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Social Proof Ticker -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item"><span>#1</span> In Customer Satisfaction 8 Years Running</div>
+            <div class="ticker-item"><span>2,800+</span> Locations Nationwide</div>
+            <div class="ticker-item"><span>16M+</span> Rewards Members</div>
+            <div class="ticker-item"><span>Fresh</span> Never Frozen Chicken</div>
+            <!-- Repeat for infinite feel -->
+            <div class="ticker-item"><span>#1</span> In Customer Satisfaction 8 Years Running</div>
+            <div class="ticker-item"><span>2,800+</span> Locations Nationwide</div>
+            <div class="ticker-item"><span>16M+</span> Rewards Members</div>
+            <div class="ticker-item"><span>Fresh</span> Never Frozen Chicken</div>
+        </div>
+    </div>
+
+    <!-- Featured Menu -->
+    <section id="menu">
+        <div class="section-header reveal">
+            <h2>Fan Favorites</h2>
+            <p>The classics you know and love, crafted with the highest quality ingredients.</p>
+        </div>
+        <div class="menu-grid">
+            <div class="menu-card reveal">
+                <div>
+                    <div class="menu-img">🍔</div>
+                    <h3>Original Chicken Sandwich</h3>
+                    <p>A boneless breast of chicken seasoned to perfection and hand-breaded.</p>
+                </div>
+                <a href="#" class="btn btn-outline">Add to Order</a>
+            </div>
+            <div class="menu-card reveal">
+                <div>
+                    <div class="menu-img">🍟</div>
+                    <h3>Waffle Potato Fries</h3>
+                    <p>Waffle-cut potatoes cooked in canola oil until crispy outside and tender inside.</p>
+                </div>
+                <a href="#" class="btn btn-outline">Add to Order</a>
+            </div>
+            <div class="menu-card reveal">
+                <div>
+                    <div class="menu-img">🫙</div>
+                    <h3>Chick-fil-A Sauce</h3>
+                    <p>Our classic signature sauce with notes of honey mustard and smoky BBQ.</p>
+                </div>
+                <a href="#" class="btn btn-outline">Add to Order</a>
+            </div>
+            <div class="menu-card reveal">
+                <div>
+                    <div class="menu-img">🌶️</div>
+                    <h3>Spicy Deluxe Sandwich</h3>
+                    <p>A boneless breast of chicken seasoned with a spicy blend of peppers.</p>
+                </div>
+                <a href="#" class="btn btn-outline">Add to Order</a>
+            </div>
+            <div class="menu-card reveal">
+                <div>
+                    <div class="menu-img">🍋</div>
+                    <h3>Fresh Lemonade</h3>
+                    <p>Real lemon juice, cane sugar, and water. Made fresh daily.</p>
+                </div>
+                <a href="#" class="btn btn-outline">Add to Order</a>
+            </div>
+            <div class="menu-card reveal">
+                <div>
+                    <div class="menu-img">🍗</div>
+                    <h3>Chicken Nuggets</h3>
+                    <p>Bite-sized pieces of tender chicken breast, seasoned and hand-breaded.</p>
+                </div>
+                <a href="#" class="btn btn-outline">Add to Order</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brand Story -->
+    <section class="story">
+        <div class="story-text reveal">
+            <h2>Made With More Than Ingredients</h2>
+            <p>Our founders believed that we aren't just in the chicken business, appearing in our communities to serve more than just food. We're in the people business.</p>
+            <p>From our fresh-squeezed lemonade to our hand-breaded chicken, we pride ourselves on the details that make every visit special.</p>
+            <a href="#" class="btn btn-outline">Our Story</a>
+        </div>
+        <div class="story-visual reveal">
+            <div class="circle-accent" id="parallax-circle">
+                "Our pleasure."
+            </div>
+        </div>
+    </section>
+
+    <!-- Rewards App -->
+    <section class="rewards" id="rewards">
+        <div class="rewards-content reveal">
+            <h2>Every Bite Earns Rewards</h2>
+            <p>Join Chick-fil-A One® and earn points on every order. Free food, exclusive offers, and more.</p>
+            <div class="app-badges">
+                <a href="#" class="badge">
+                    <div class="badge-icon"></div>
+                    <div class="badge-text"><span>Download on the</span><strong>App Store</strong></div>
+                </a>
+                <a href="#" class="badge">
+                    <div class="badge-icon">▶</div>
+                    <div class="badge-text"><span>Get it on</span><strong>Google Play</strong></div>
+                </a>
+            </div>
+        </div>
+        <div class="phone-mockup reveal">
+            <div class="phone-screen">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong>Chick-fil-A One</strong>
+                    <div style="background: #ddd; width: 30px; height: 30px; border-radius: 50%;"></div>
+                </div>
+                <div class="reward-card-mock">
+                    <span>Your Points</span>
+                    <span class="reward-points">1,240</span>
+                    <p>Next reward: 1,500 pts</p>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <div style="background: #eee; height: 10px; border-radius: 5px; margin-bottom: 1rem;"></div>
+                    <div style="background: #eee; height: 80px; border-radius: 10px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catering -->
+    <section class="catering">
+        <div class="catering-visual reveal">
+            🍱
+        </div>
+        <div class="catering-content reveal">
+            <h2>Feed the Whole Team</h2>
+            <p>Whether it's a graduation, business meeting, or Sunday football, we've got you covered with trays, boxed meals, and more.</p>
+            <a href="#" class="btn btn-primary">Explore Catering</a>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="section-header reveal">
+            <h2>From Our Table to Yours</h2>
+        </div>
+        <div class="testimonial-grid">
+            <div class="testimonial-card reveal">
+                <div class="stars">★★★★★</div>
+                <p class="quote">"Always the best service in town. The team here really knows how to make you feel at home."</p>
+                <p class="author">Sarah M. • Atlanta, GA</p>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="stars">★★★★★</div>
+                <p class="quote">"The spicy chicken sandwich is unmatched. Consistent quality every single time I visit."</p>
+                <p class="author">James L. • Dallas, TX</p>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="stars">★★★★★</div>
+                <p class="quote">"Ordered catering for my daughter's birthday and it was a hit. Everything was fresh and on time."</p>
+                <p class="author">Emily R. • Charlotte, NC</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Finder -->
+    <section class="locations" id="locations">
+        <div class="reveal">
+            <h2>Find Your Nearest Chick-fil-A</h2>
+            <div class="search-container">
+                <input type="text" placeholder="Enter Zip Code or City" id="search-input">
+                <button class="btn btn-primary" id="search-btn">Find Location</button>
+            </div>
+            <div id="location-result">
+                <div class="loc-card">
+                    <h3 style="color: var(--cfa-red); margin-bottom: 0.5rem;">Chick-fil-A – Downtown Atlanta</h3>
+                    <p style="margin-bottom: 0.5rem;">📍 123 Peachtree St NE, Atlanta, GA</p>
+                    <p style="margin-bottom: 0.5rem;">🕒 Open until 10PM</p>
+                    <p style="font-weight: 700;">0.3 miles away</p>
+                    <a href="#" class="btn btn-outline" style="margin-top: 1rem; width: 100%;">Get Directions</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-logo">
+                <h2>Chick-fil-A</h2>
+                <p>Providing the best chicken sandwich in the world with soul-stirring Southern hospitality.</p>
+                <div class="social-links">
+                    <a href="#"><svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
+                    <a href="#"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+                    <a href="#"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Media Room</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Menu</h4>
+                <ul>
+                    <li><a href="#">Breakfast</a></li>
+                    <li><a href="#">Entrees</a></li>
+                    <li><a href="#">Sides</a></li>
+                    <li><a href="#">Beverages</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Connect</h4>
+                <ul>
+                    <li><a href="#">Customer Care</a></li>
+                    <li><a href="#">Franchising</a></li>
+                    <li><a href="#">Nutrition</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 Chick-fil-A, Inc. All rights reserved.</p>
+            <div style="display: flex; gap: 1.5rem;">
+                <a href="#" style="color: inherit; text-decoration: none;">Privacy Policy</a>
+                <a href="#" style="color: inherit; text-decoration: none;">Terms of Use</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- Navigation Scroll Effect ---
+        const nav = document.getElementById('main-nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // --- Intersection Observer for Animations ---
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- Parallax Effect ---
+        const circle = document.getElementById('parallax-circle');
+        window.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 40;
+            const y = (window.innerHeight / 2 - e.pageY) / 40;
+            circle.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        // --- Mock Search ---
+        const searchBtn = document.getElementById('search-btn');
+        const searchInput = document.getElementById('search-input');
+        const searchResult = document.getElementById('location-result');
+
+        searchBtn.addEventListener('click', () => {
+            if (searchInput.value.trim() !== "") {
+                searchResult.style.display = 'block';
+                searchResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        // Mobile Menu Logic (Simplified for static)
+        document.getElementById('mobile-toggle').addEventListener('click', () => {
+            alert('Mobile menu clicked! In a full site, this would slide in headers.');
+        });
+    </script>
+</body>
+</html>
